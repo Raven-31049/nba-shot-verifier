@@ -32,7 +32,7 @@ inputs:
   # │ 🎮 cv2.cuda.threshold / a blur on the GPU: one thread per pixel.
   threshold:
     description: "global | otsu | triangle | adaptive"
-    default: "adaptive"
+    default: "otsu"
   global_value:
     description: "Threshold 0–255 for the global method"
     default: "127"
@@ -44,7 +44,7 @@ inputs:
     default: "5"
   invert:
     description: "true = dark pixels are foreground (walls, fluid, drops)"
-    default: "true"
+    default: "false"
 
   # │ morphology
   # │ 🏛️ 1964 · Georges Matheron & Jean Serra, École des Mines de Paris — they
