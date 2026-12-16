@@ -43,7 +43,7 @@ inputs:
     default: "clahe"
   clahe_clip:
     description: "Clip limit: higher = more contrast, more noise"
-    default: "2.0"
+    default: "1.0"
   clahe_tile:
     description: "Tiles per side (8 → an 8×8 grid of tiles)"
     default: "8"
