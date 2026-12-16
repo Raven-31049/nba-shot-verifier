@@ -31,7 +31,7 @@ inputs:
   # │ 🎮 On an NVIDIA GPU: RAPIDS cuML's RandomForestClassifier, CUDA underneath.
   n_estimators:
     description: "Number of trees in the forest"
-    default: "200"
+    default: "500"
   max_features:
     description: "Features each split may look at: sqrt | log2 | a share like 0.5 | null (all: every tree alike)"
     default: "sqrt"
@@ -43,7 +43,7 @@ inputs:
     default: "1"
   class_weight:
     description: "null | balanced — balanced weighs rare classes more"
-    default: "null"
+    default: "balanced"
 
   # │ 🏛️ 1974 · Mervyn Stone: cross-validation — split the training set in k folds,
   # │    train on k−1, grade on the one left out, rotate. Augmented copies stay in
