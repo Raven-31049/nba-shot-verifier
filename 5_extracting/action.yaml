@@ -35,7 +35,7 @@ inputs:
     default: "9"
   hog_pixels_per_cell:
     description: "Cell size in pixels — try 8 and 4, then watch the gate"
-    default: "16"
+    default: "8"
   hog_cells_per_block:
     description: "Cells per normalisation block (per side)"
     default: "2"
