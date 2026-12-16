@@ -24,7 +24,7 @@ inputs:
     default: "NBA Shot Verifier"
   pitch:
     description: "One sentence an investor remembers"
-    default: "Instant make-or-miss verification of NBA shots for live betting."
+    default: "Computer vision for automated NBA shot verification, starting with basketball object and scoring-event recognition."
   # ━━━━━━━━━━━━━━━━━━━━━━━ end of this stage's values ━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 runs:
