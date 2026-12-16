@@ -21,7 +21,7 @@ inputs:
   # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   enabled:
     description: "true switches the network on (installs TensorFlow, trains, predicts your image for analyzing)"
-    default: "false"
+    default: "true"
 
   # │ 🏛️ 1943 · McCulloch & Pitts: a neuron as a weighted sum and a threshold.
   # │    1958 · Frank Rosenblatt's Mark I Perceptron had a 20×20 camera "retina":
@@ -68,7 +68,7 @@ inputs:
     default: "0.001"
   epochs:
     description: "Passes over the whole training set"
-    default: "40"
+    default: "16"
   batch_size:
     description: "Frames per step"
     default: "32"
