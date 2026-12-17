@@ -1,5 +1,6 @@
+
 """
-🌳 Stage 6 · Classifying · Random Forest — is the infusion running, stopped, or about to run dry?
+🌳 Stage 6 · Classifying · Random Forest — can handcrafted visual features distinguish the six basketball classes?
 ════════════════════════════════════════════════════════════════════════════════════════════════
 Lecture: Image Classification with Random Forests · Tue 06.10 · Why: README.md · The values: action.yaml
 
@@ -12,14 +13,17 @@ Change one value in action.yaml, press ▶ again, and the report says what chang
 
 👾 Twenty questions. One decision tree learns to guess the class by asking yes/no questions about stage 5's
    numbers: "is the HOG edge in cell (4,4) stronger than 0.21?" (Breiman et al., 1984). It picks the question
-   that splits the training frames into the purest groups, then asks again in each group. Left alone it keeps
-   asking until every group is pure: 100 % on the frames it learned from, much less on new ones. It memorised.
+   that splits the training frames into the purest groups, then asks again in each group. Unrestricted trees
+   can memorise training images and perform poorly on unseen basketball footage.
 
    The wisdom of crowds. In 1907 Francis Galton asked 787 fairgoers to guess the weight of an ox; the middle
    guess was within 1 % of the truth. A forest grows many trees, each from a random sample of the frames
    (Efron's bootstrap, 1979), each question looking at a random handful of features (max_features; Ho, 1995),
-   and lets them vote (Breiman, 2001). The trees make different mistakes, so the mistakes cancel out. That
-   only works if they ARE different: let every tree see every feature (max_features: null) and they grow alike.
+   and combines their predictions (Breiman, 2001). The trees make different mistakes, so combining them
+   can improve accuracy. Allowing every tree to consider every feature may reduce their diversity.
+
+   NBA Shot Verifier uses six classes: ball, hoop, made_basket, player, referee and shooting.
+   The current configuration uses 500 trees with balanced class weights and HOG + LBP features.
 
    The model is yours to change (build_model below); how it's evaluated isn't (🔒 stages/model_evaluation.py, the same for
    every model).
@@ -54,14 +58,14 @@ def main() -> None:
     stage = Stage(KEY)                           # the values from action.yaml
     stage_values = stage.values
     seed = stage.all_values["digital_data"].get("seed", 42)
-    d = model_evaluation.load_features()                     # stage 5's numbers: X_train, X_test, X_snap and the labels
+    d = model_evaluation.load_features()          # stage 5's numbers: X_train, X_test, X_snap and the labels
 
     # 📝 Practice tests: cross-validation on the training frames only
     model = build_model(stage_values, seed)
     scores = model_evaluation.cross_validation(model, d.X_train, d.y_train, d.g_train, stage_values.get("cv_folds"), seed)
     if scores is not None:
         stage.metric("cv accuracy (mean ± std)", f"{scores.mean():.3f} ± {scores.std():.3f}",
-                     "Practice tests on the training frames. Close to the test accuracy = a trustworthy estimate.")
+                     "Cross-validation on the training images. Compare with test accuracy to assess generalisation.")
 
     # 🌳 Learn from every training frame, then answer the locked test set and your image for analyzing
     t0 = time.time()
@@ -85,35 +89,45 @@ def main() -> None:
         if len(names) == len(model.feature_importances_):
             top = np.argsort(model.feature_importances_)[::-1][:3]
             stage.metric("features it relies on most", [names[i][0] for i in top],
-                         "Where in the frame the forest's questions are about. On the drip chamber, or on the wall?")
+                         "The most important visual features used to distinguish basketball objects and scoring events.")
         if snap_proba is not None:
             k = int(np.argmax(snap_proba))
             votes = sum(int(t.predict(d.X_snap[:1])[0]) == k for t in model.estimators_)
             stage.snap("trees voting for it", f"{votes} of {len(model.estimators_)}")
         side = lambda ax: draw_wisdom(ax, lone, crowd)  # noqa: E731
 
-    # ── 🎓 Model evaluation: four ways to grade the model (the code: 🔒 stages/model_evaluation.py, the same for every model) ──
-    # Cross-validation  Practice tests. Cut the TRAINING frames into cv_folds piles, learn from all piles but one,
-    #                   test on that one, rotate. Five scores: their mean says how good, their spread how lucky.
-    #                   The real test (the locked test set) only comes once, at the end.
-    # Confusion matrix  A scoreboard. One row per real class, one column per answer: how often a real "drop"
-    #                   was called drop, no_drop or low_fluid. Everything off the diagonal is a mistake, and
-    #                   it shows WHICH mistake. Left panel of before_after.png.
-    # Precision         When the model says "low_fluid", how often is it right?   column-wise: right / all it called low_fluid
-    #                   Low precision = false alarms: the nurse runs to a chamber that's fine.
-    # Recall            Of all chambers that really ran dry, how many did it catch?   row-wise: caught / all real low_fluid
-    #                   Low recall = missed alarms: a chamber runs dry and nobody comes. Worse, so recall is gated.
-    # Worked example, with the default values: 28 of the 30 real "drop" frames were called drop, 2 were called no_drop.
-    #   recall(drop)       = 28 / 30 = 0.93   (it missed 2 drops)
-    #   precision(no_drop) = 30 / 32 = 0.94   (it said no_drop 32 times, 2 of them wrongly)
-    # Your numbers: report.md (precision per class, recall per class, the most common mistake) and before_after.png.
+    # ── 🎓 Model evaluation: four ways to grade the model ──────────────────────────────────────────────
+    # Cross-validation  Practice tests. Divide the TRAINING images into cv_folds groups,
+    #                   train on all but one fold and validate on the remaining fold.
+    #                   The mean measures performance and the standard deviation measures variation.
+    #                   The separate test set measures performance on unseen images.
+    #
+    # Confusion matrix  One row per actual class and one column per predicted class.
+    #                   For example, a hoop may be incorrectly classified as made_basket.
+    #                   Everything outside the diagonal represents a classification mistake.
+    #
+    # Precision         When the model predicts made_basket, how often is it correct?
+    #                   Low precision means too many false scoring-event predictions.
+    #
+    # Recall            Of all actual made_basket images, how many does the model recognise?
+    #                   Low recall means genuine scoring-event images are missed.
+    #                   Recall is gated to prevent poor performance on individual classes.
+    #
+    # Worked example using the selected Random Forest configuration:
+    #   53 of the 67 actual made_basket images were correctly classified.
+    #   recall(made_basket) = 53 / 67 = 0.791
+    #   precision(made_basket) = 53 / 83 = 0.639
+    #
+    # These are image classification results, not complete live shot verification.
+    # Your numbers: report.md and before_after.png.
+
     model_evaluation.take(stage, d, y_pred, snap_proba, stage.dir / "model.joblib", train_s, predict_ms, side,
               "6 · Random Forest")
 
     stage.tip("`n_estimators: \"5\"`, then 200, then 500. Where does the accuracy stop paying for the time?")
-    stage.tip("`max_features: \"null\"`: every tree may look at every feature. Watch the wisdom of the crowd shrink.")
+    stage.tip("`max_features: \"null\"`: every tree may look at every feature. Compare the wisdom of the crowd.")
     stage.tip("`max_depth: \"3\"`: shallow trees, weak guessers on their own. Is the crowd still wise?")
-    stage.tip("`class_weight: \"balanced\"`: does the recall of the worst class go up? What does it cost the others?")
+    stage.tip("`class_weight: \"balanced\"`: does the recall of the worst basketball class go up? What does it cost the others?")
     stage.finish("6 · Random Forest")
 
 

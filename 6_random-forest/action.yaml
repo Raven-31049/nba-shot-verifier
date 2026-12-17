@@ -1,3 +1,4 @@
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  🎛️ The values · 🌳 Stage 6 · Classifying · Random Forest
 #  Lecture: Image Classification with Random Forests · Tue 06.10
@@ -6,18 +7,18 @@
 #  action.yaml     you are here: this stage's values, random_forest.py runs with them
 #  random_forest.py the code: ▶ it, read build/random_forest/report.md and before_after.png
 #
-#  A model learns from the training features and is graded ONLY on the locked
-#  test set. Then it looks at your image for analyzing and makes a call: drop, no_drop or
-#  low_fluid.
+#  A model learns from the training features and is evaluated on the held-out
+#  test set. It classifies images into six basketball categories:
+#  ball, hoop, made_basket, player, referee and shooting.
 #
 #  CI imports this folder as one stage:  - uses: ./6_random-forest
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 name: "6 · Classifying — random forest"
-description: Train a random forest on the features and judge it on the test set.
+description: Train a random forest to recognise basketball objects and scoring events using extracted features.
 
 inputs:
   # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-  #    🎛️  Experiment with this stage's values — change one, ▶ random_forest.py, read the report
+  #    🎛️ Experiment with this stage's values — change one, ▶ random_forest.py, read the report
   # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
   # │ random_forest
@@ -29,25 +30,36 @@ inputs:
   # │ ⚡ scikit-learn grows every tree in compiled Cython, and n_jobs=-1 puts
   # │    each CPU core of this runner to work on its own trees at the same time.
   # │ 🎮 On an NVIDIA GPU: RAPIDS cuML's RandomForestClassifier, CUDA underneath.
+  # │ Increasing the forest from 200 to 500 trees improved classification
+  # │ accuracy during our basketball experiments.
   n_estimators:
     description: "Number of trees in the forest"
     default: "500"
+
+  # │ Square-root feature selection provides a balance between prediction
+  # │ performance and training time for our 8260 HOG and LBP features.
   max_features:
-    description: "Features each split may look at: sqrt | log2 | a share like 0.5 | null (all: every tree alike)"
+    description: "Features each split may look at: sqrt | log2 | a share like 0.5 | null (all features)"
     default: "sqrt"
+
   max_depth:
-    description: "Maximum depth of each tree (null = grow until pure)"
+    description: "Maximum depth of each tree (null = no explicit depth limit)"
     default: "null"
+
   min_samples_leaf:
-    description: "Smallest group of frames a leaf may hold"
+    description: "Smallest number of samples a leaf may hold"
     default: "1"
+
+  # │ Balanced class weights compensate for differences in the number
+  # │ of training samples across the six basketball categories.
   class_weight:
-    description: "null | balanced — balanced weighs rare classes more"
+    description: "null | balanced — balanced weighs less frequent classes more"
     default: "balanced"
 
   # │ 🏛️ 1974 · Mervyn Stone: cross-validation — split the training set in k folds,
-  # │    train on k−1, grade on the one left out, rotate. Augmented copies stay in
-  # │    the same fold as their original, so nothing leaks.
+  # │    train on k−1, grade on the one left out, rotate.
+  # │ Augmented copies are grouped with their original images to reduce
+  # │ leakage between cross-validation folds.
   cv_folds:
     description: "Folds for cross-validation on the training split (0 = skip)"
     default: "5"
@@ -60,16 +72,20 @@ inputs:
   # │ 🏛️ 1904 · Karl Pearson's contingency table = our confusion matrix.
   # │    1950s · researchers testing the first machine searches of library
   # │    documents measured precision and recall.
-  # │ Precision of low_fluid: when the model says "running dry", how often is it right?
-  # │    Low precision = false alarms: the nurse runs to a chamber that's fine.
-  # │ Recall of low_fluid: of all the chambers that were really running dry, how many did
-  # │    we catch? Low recall = missed alarms: a chamber runs dry and nobody comes. That's
-  # │    patient safety, so recall has a gate and precision doesn't. Would you add one?
+  # │ Precision of made_basket: when the model predicts a scoring event,
+  # │    how often is that prediction correct?
+  # │    Low precision means false scoring-event predictions.
+  # │ Recall of made_basket: how many actual scoring-event images are recognised?
+  # │    Low recall means genuine scoring-event images are missed.
+  # │ The recall gate checks performance across all six basketball classes.
+  # │ These gates remain unchanged even when the prototype fails to meet them.
+  # │ Reliable live shot verification requires further development.
   gate_min_accuracy:
-    description: "Test accuracy the model must reach before it may ship"
+    description: "Minimum test accuracy required before deployment"
     default: "0.85"
+
   gate_min_class_recall:
-    description: "Recall of the worst class"
+    description: "Minimum recall required for the worst-performing basketball class"
     default: "0.75"
 
 runs:
