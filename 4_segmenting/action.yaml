@@ -12,7 +12,7 @@
 #  CI imports this folder as one stage:  - uses: ./4_segmenting
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 name: "4 · Segmenting — threshold"
-description: Separate the drip chamber from the background.
+description: Separate basketball objects from the background.
 
 inputs:
   # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓

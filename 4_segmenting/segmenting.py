@@ -1,5 +1,5 @@
 """
-✂️ Stage 4 · Segmenting — which pixels belong to the drip chamber, and which are just background?
+✂️ Stage 4 · Segmenting — which pixels belong to basketball objects, and which belong to the background?
 ════════════════════════════════════════════════════════════════════════════════════════════════
 Lecture: Image Segmentation · Tue 29.09 · Why this stage exists: README.md · The values: action.yaml
 
@@ -177,8 +177,8 @@ def main() -> None:
     data_t = [thresholds[i] for i in data]
     if not np.all(np.isnan(data_t)):
         stage.metric("mean threshold value", float(np.nanmean(data_t)), "The average T it picked (0 = black, 255 = white).")
-    stage.metric("foreground %", 100 * fg.mean(), "Share of the pixels kept as object. A drip chamber fills part of the frame, "
-                 "not most of it: above 60 % check invert.", "good" if 0.5 < 100 * fg.mean() <= 60 else "check")
+    stage.metric("foreground %", 100 * fg.mean(), "Share of pixels retained as basketball objects. "
+                                                  "Above 60 % check whether too much background is retained.", "good" if 0.5 < 100 * fg.mean() <= 60 else "check")
     stage.metric("contours per frame", per_frame, "Objects kept per frame. A handful is right; dozens are specks of noise.",
                  "good" if per_frame <= 10 else "check")
     stage.metric("empty masks %", 100 * (fg < 0.005).mean(), "Frames where nothing was kept: stage 5 gets a black frame.",
