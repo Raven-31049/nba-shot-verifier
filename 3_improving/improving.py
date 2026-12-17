@@ -1,5 +1,5 @@
 """
-🔆 Stage 3 · Improving — night shift on the ward: will we still see anything in dim light?
+🔆 Stage 3 · Improving — can we improve visibility under different arena lighting conditions?
 ═════════════════════════════════════════════════════════════════════════════════════════
 Lecture: Image Preprocessing Methods · Thu 24.09 · Why this stage exists: README.md · The values: action.yaml
 
@@ -98,7 +98,7 @@ def main() -> None:
     stage.metric("method", stage_values.get("method"))
     stage.metric("contrast before (σ, mean)", before.mean(), "Spread of the grey levels, averaged over the frames as they came in.")
     stage.metric("contrast after (σ, mean)", after.mean(), "The same after improving. Higher = easier to see structure (and noise).")
-    stage.metric("contrast of dimmest 5% before", np.percentile(before, 5), "The night shift: the murkiest frames as they came in.")
+    stage.metric("contrast of dimmest 5% before", np.percentile(before, 5), "The darkest basketball frames before contrast enhancement.")
     dim_after = stage.metric("contrast of dimmest 5% after", np.percentile(after, 5),
                              f"The murkiest frames after improving. The 🚦 gate wants at least {gate}.",
                              "good" if gate is None or np.percentile(after, 5) >= gate else "bad")

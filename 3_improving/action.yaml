@@ -13,7 +13,7 @@
 #  CI imports this folder as one stage:  - uses: ./3_improving
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 name: "3 · Improving — enhance"
-description: Stretch contrast for the night shift and find the edges.
+description: Improve contrast and edge visibility in basketball images.
 
 inputs:
   # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
@@ -78,7 +78,7 @@ inputs:
   #    🚦 GATE ZONE — fail one and the pipeline stops here (null switches it off)
   # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   # │ Contrast = the standard deviation of brightness (Gauss, again).
-  # │ We gate the dimmest 5% of frames: the night shift must still be usable.
+  # │ We gate the dimmest 5% of frames to ensure visibility under poor arena lighting.
   gate_min_dim_contrast:
     description: "Brightness σ of the dimmest 5% of frames must reach this"
     default: "15"
