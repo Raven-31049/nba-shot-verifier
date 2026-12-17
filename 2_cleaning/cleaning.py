@@ -1,5 +1,5 @@
 """
-🧽 Stage 2 · Cleaning — our clip-on camera is cheap. Can we trust its pixels?
+🧽 Stage 2 · Cleaning — reduce broadcast image noise while preserving basketball details.
 ═════════════════════════════════════════════════════════════════════════════
 Lecture: Image Preprocessing Methods · Thu 24.09 · Why this stage exists: README.md · The values: action.yaml
 
