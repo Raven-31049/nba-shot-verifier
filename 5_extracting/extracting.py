@@ -1,5 +1,6 @@
+
 """
-🧬 Stage 5 · Extracting — how do we describe a frame with numbers a model can learn from?
+🧬 Stage 5 · Extracting — which visual features distinguish basketball objects and scoring events?
 ════════════════════════════════════════════════════════════════════════════════════════
 Lecture: Feature Extraction and Data Preparation · Thu 01.10 · Why: README.md · The values: action.yaml
 
@@ -10,7 +11,7 @@ This is the file CI runs for this stage. Press ▶ in PyCharm (or `python 5_extr
 
 Change one value in action.yaml, press ▶ again, and the report says what changed since your last run.
 
-16 384 pixels in, a couple of thousand meaningful numbers out. Three ideas, in the order this file runs them:
+16 384 pixels in, 8260 features out with the current configuration. Three ideas, in the order this file runs them:
 
     5d augment()      more training frames, made up from the ones we have (training frames only!)
     5a hog_features() · 5b lbp_features()   describe every frame as numbers
@@ -56,8 +57,8 @@ def extract(gray: np.ndarray, stage_values: dict) -> dict[str, np.ndarray]:
 #    brightness slope at every pixel (Sobel), file it under one of `hog_orientations` directions weighted by
 #    its steepness, and normalise blocks of cells so a dim and a bright frame of the same shape give the same
 #    numbers (Dalal & Triggs, 2005, to find pedestrians). 0° = brightness changes left↔right: a vertical
-#    edge, like the chamber's walls. 90° = it changes top↔bottom: a horizontal edge, like the fluid line.
-#    Smaller cells see finer detail and make the vector explode: the 🚦 gate guards the camera chip's memory.
+#    edge, like a vertical backboard boundary. 90° = it changes top↔bottom: a horizontal edge, like the rim.
+#    Smaller cells see finer detail and make the vector explode: the 🚦 gate guards the available memory budget.
 
 def hog_params(stage_values: dict) -> dict:
     p, c = stage_values.get("hog_pixels_per_cell", 16), stage_values.get("hog_cells_per_block", 2)
@@ -110,13 +111,15 @@ def fit_scaler(X_train: np.ndarray, stage_values: dict):
 
 
 # ── 5d · Augmentation: rotation, flipping, scaling ────────────────────────────────────────────────────
-# 👾 We have 270 training frames and want more, without filming. So make plausible *different* camera frames
-#    of the same situation: mirrored, tilted a few degrees, zoomed a little, a bit brighter or darker. Every
-#    move is one 2 × 3 matrix (Euler's affine map: straight lines stay straight). The rule: only changes the
-#    real camera could see. A drip chamber is never upside down, so augment_flip_vertical teaches the model
-#    something that never happens. And only TRAINING frames get copies: the test set must look like the real
-#    world, not like our tricks. Copies share a group with their original, so cross-validation in stage 6
-#    never grades a copy of a frame it trained on.
+# We have 1304 training images and want to increase dataset diversity.
+# Horizontal flipping, slight rotation, scaling and brightness adjustments
+# simulate realistic variations in basketball broadcast footage.
+# Each geometric transformation uses a 2 × 3 affine matrix.
+# Vertical flipping is disabled because upside-down basketball footage
+# does not represent normal broadcast camera conditions.
+# Only training images are augmented to keep the test set unchanged.
+# Augmented copies share a group with their original image to prevent
+# leakage between copies during cross-validation.
 
 def flip(img: np.ndarray, horizontal: bool, vertical: bool) -> np.ndarray:
     if horizontal:
@@ -210,7 +213,7 @@ def main() -> None:
     gate = stage_values.get("gate_max_features")
     before, after = loud_share(X[tr]), loud_share(X_train)
     stage.metric("features", stage_values.get("features"))
-    stage.metric("feature vector length", int(X.shape[1]), f"Numbers per frame. The 🚦 gate allows {gate} (the camera chip's memory).",
+    stage.metric("feature vector length", int(X.shape[1]), f"Numbers per frame. The 🚦 gate allows {gate} (the available memory budget).",
                  "good" if gate is None or X.shape[1] <= gate else "bad")
     stage.metric("dims per feature", dims)
     stage.metric("train frames (incl. augmented)", int(tr.sum()), "Training frames plus their augmented copies (augment_copies).")
@@ -230,10 +233,10 @@ def main() -> None:
         stage.snap_image("hog", hog_picture(g, stage_values), "gray")
         stage.snap_image("lbp", lbp_picture(g, stage_values), "gray")
 
-    stage.tip("`features: \"[lbp]\"` only, then `\"[hog]\"` only. Which one carries the drop? Run `python run_pipeline.py --from extracting`.")
+    stage.tip("`features: \"[lbp]\"` only, then `\"[hog]\"` only. Which one best distinguishes the basketball classes? Run `python run_pipeline.py --from extracting`.")
     stage.tip("`hog_pixels_per_cell: \"8\"`: four times the cells. Watch the vector length and the gate.")
     stage.tip("`scaling: \"none\"`, then `\"minmax\"`: the loudest features change, the forest's accuracy doesn't. Why not?")
-    stage.tip("`augment_flip_vertical: \"true\"`: drops falling upwards. Predict what happens to the accuracy, then check.")
+    stage.tip("`augment_flip_vertical: \"true\"`: upside-down basketball images. Predict what happens to the accuracy, then check.")
 
     stage.gate("feature vector length", X.shape[1], max=gate)
     stage.gate("NaN values", nans, max=0)

@@ -100,7 +100,7 @@ inputs:
   # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
   #    🚦 GATE ZONE — fail one and the pipeline stops here (null switches it off)
   # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  # │ A business decision, not a law of nature: the clip-on camera's chip has
+  # │ A business decision, not a law of nature: the available computing hardware has
   # │ limited memory, so the description of one frame must stay small.
   gate_max_features:
     description: "Maximum length of one feature vector"
