@@ -74,7 +74,7 @@ def take(stage, d: SimpleNamespace, y_pred: np.ndarray, snap_proba, model_file, 
                  "Missing a chamber that runs dry is the dangerous mistake.",
                  "good" if gate_rec is None or recalls[worst] >= gate_rec else "bad")
     stage.metric("precision per class", {k: float(p) for k, p in zip(classes, grades["precisions"])},
-                 "When the model names a class, how often it's right. Low = false alarms: the nurse runs to a chamber that's fine.")
+                 "When the model predicts a class, how often is it correct? Low precision means more false predictions.")
     stage.metric("confusion matrix (rows = true)", " / ".join(" ".join(map(str, row)) for row in cm),
                  "Rows: what it really was. Columns: what the model said. Everything off the diagonal is a mistake.")
     off = cm.copy()

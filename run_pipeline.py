@@ -1,7 +1,7 @@
 """Run the pipeline locally — the same stages CI runs, in the same order, with the stage values from every action.yaml.
 
     python run_pipeline.py                              # everything
-    python run_pipeline.py --snap ~/Desktop/drip.jpg    # Step 0: send your own photo through every stage
+    python run_pipeline.py --snap ~/Desktop/nba_test.jpg    # Step 0: send your own photo through every stage
     python run_pipeline.py --from segmenting            # re-run from a stage, reusing earlier outputs
     python run_pipeline.py --to 3                       # stop after stage 3 (keys or slide numbers both work)
 """
@@ -53,7 +53,7 @@ if __name__ == "__main__":
     ap.add_argument("--from", dest="start")
     ap.add_argument("--to", dest="stop")
     ap.add_argument("--snap", help="path or URL of a photo to send through every stage (Step 0)")
-    ap.add_argument("--snap-label", help="what you think the photo shows: drop | no_drop | low_fluid")
+    ap.add_argument("--snap-label", help="what you think the photo shows: ball | hoop | made_basket | player | referee | shooting")
     ap.add_argument("--keep-going", action="store_true", help="continue after a failed gate (like CI's Demo Day)")
     a = ap.parse_args()
     if a.snap:

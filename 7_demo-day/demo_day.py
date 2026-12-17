@@ -1,5 +1,5 @@
 """
-🎤 Stage 7 · Demo Day — what do we show the investors (and the hospital)?
+🎤 Stage 7 · Demo Day — how close is our prototype to automated NBA shot verification?
 ════════════════════════════════════════════════════════════════════════
 Lecture: Course Summary · Tue 13.10 · Why this stage exists: README.md · The values: action.yaml
 
